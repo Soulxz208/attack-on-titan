@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b2a1f">
+<title>Attack on Titan 3D – Pixel Chibi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- vùng cảm ứng: trái = joystick, phải = xoay camera -->
+<div id="touch"></div>
+
+<div id="hud">
+  <div id="bars">
+    <div class="bar"><span>HP</span><div class="track"><div id="hpF" class="fill hp"></div></div></div>
+    <div class="bar"><span>GAS</span><div class="track"><div id="gasF" class="fill gas"></div></div></div>
+    <div class="bar"><span>KIẾM</span><div class="track"><div id="bladeF" class="fill blade"></div></div><b id="spares">x6</b></div>
+  </div>
+  <div id="score">HẠ GỤC <b id="kills">0</b><small>TITAN <b id="tcount">0</b></small></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="lockRet"><span>GÁY</span></div>
+  <div id="arrow">▲</div>
+  <div id="toast"></div>
+  <div id="speedlines"></div>
+  <div id="dmg"></div>
+</div>
+
+<div id="controls">
+  <div id="joy"><div id="knob"></div></div>
+  <button class="btn" data-b="slash" id="bSlash">CHÉM</button>
+  <button class="btn" data-b="hook" id="bHook">MÓC<small>2 dây</small></button>
+  <button class="btn sm" data-b="hookL" id="bHookL">◀<small>móc</small></button>
+  <button class="btn sm" data-b="hookR" id="bHookR">▶<small>móc</small></button>
+  <button class="btn" data-b="gas" id="bGas">GAS</button>
+  <button class="btn" data-b="jump" id="bJump">NHẢY</button>
+  <button class="btn sm" data-b="swap" id="bSwap">THAY<small>kiếm</small></button>
+  <button class="btn sm" data-b="lock" id="bLock">KHOÁ<small>mục tiêu</small></button>
+</div>
+
+<div id="hint">
+  <h1>ATTACK ON TITAN 3D <em>PIXEL CHIBI</em></h1>
+  <div class="touchHelp">
+    <p><b>Joystick trái</b> di chuyển · <b>Vuốt bên phải</b> xoay camera</p>
+    <p><b>MÓC</b> (giữ) bắn 2 dây theo tâm ngắm · <b>◀ ▶</b> móc 1 bên để đu vòng quanh nhà</p>
+    <p><b>GAS</b> (giữ) tăng tốc · <b>NHẢY</b> trên không = nhào lộn</p>
+  </div>
+  <div class="keyHelp">
+    <p><b>WASD</b> di chuyển · <b>Chuột</b> xoay camera (bấm để khoá chuột)</p>
+    <p><b>Chuột phải / F</b> móc 2 dây (giữ) · <b>Q / E</b> móc trái / phải · <b>Shift</b> GAS · <b>Space</b> nhảy/nhào lộn</p>
+    <p><b>Chuột trái / J</b> chém · <b>R</b> thay kiếm · <b>T</b> khoá mục tiêu</p>
+  </div>
+  <p class="tip">Mẹo: <b>KHOÁ</b> Titan ➜ giữ <b>MÓC</b> để lao thẳng tới gáy ➜ <b>CHÉM</b>!</p>
+  <p class="tap">Chạm để bắt đầu</p>
+</div>
+
+<div id="over" class="hidden">
+  <h2>BẠN ĐÃ HY SINH</h2>
+  <p>Hạ gục: <b id="overKills">0</b> Titan</p>
+  <button id="restart">CHƠI LẠI</button>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
