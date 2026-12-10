@@ -16,7 +16,7 @@ G.UI = {
     this.$('m-set').addEventListener('click', e => { if (e.target.id === 'm-set' || e.target.dataset.close) this.$('m-set').classList.remove('on'); });
     // điều khiển cảm ứng
     const joy = $('joy'), knob = joy.firstElementChild; let jid = null;
-    const jm = e => { const r = joy.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), z = (e.clientY - r.top - r.height / 2) / (r.height / 2);
+    const jm = e => { const r = joy.getBoundingClientRect(), c = G.View.pt(r.left + r.width / 2, r.top + r.height / 2), q = G.View.pt(e.clientX, e.clientY), rad = r.width / 2; let x = (q.x - c.x) / rad, z = (q.y - c.y) / rad;
       const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } G.Input.virt.x = x; G.Input.virt.z = z; const k = r.width / 2 - 18; knob.style.transform = `translate(${x * k}px,${z * k}px)`; };
     joy.addEventListener('pointerdown', e => { jid = e.pointerId; joy.setPointerCapture(jid); jm(e); });
     joy.addEventListener('pointermove', e => { if (e.pointerId === jid) jm(e); });
@@ -26,9 +26,20 @@ G.UI = {
     // chặn zoom bằng 2 ngón, chạm đúp và menu giữ lâu (iOS bỏ qua user-scalable=no)
     const no = e => e.preventDefault();
     ['gesturestart', 'gesturechange', 'gestureend', 'contextmenu', 'dblclick'].forEach(t => document.addEventListener(t, no, { passive: false }));
-    document.addEventListener('touchmove', e => { if (e.touches.length > 1 || e.scale && e.scale !== 1) e.preventDefault(); }, { passive: false });
-    let lastEnd = 0;
-    document.addEventListener('touchend', e => { const t = Date.now(); if (t - lastEnd < 320 && !e.target.closest('.scroll,.modal .box,.summ .box,#scr-gacha .wrap,#gres')) e.preventDefault(); lastEnd = t; }, { passive: false });
+    // cuộn bằng tay tự viết: chạy đúng cả khi game đang xoay 90° và không bao giờ zoom trang
+    const scroller = el => { for (; el && el !== document.body; el = el.parentElement) { const o = getComputedStyle(el).overflowY; if ((o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight + 1) return el; } return null; };
+    let sc = null, last = null, vel = 0, moved = 0, lastT = 0;
+    document.addEventListener('touchstart', e => { if (e.touches.length !== 1) { sc = null; return; } sc = scroller(e.target); last = G.View.pt(e.touches[0].clientX, e.touches[0].clientY); vel = 0; moved = 0; lastT = performance.now(); }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      e.preventDefault();
+      if (!sc || e.touches.length !== 1) return;
+      const q = G.View.pt(e.touches[0].clientX, e.touches[0].clientY), dy = q.y - last.y, now = performance.now();
+      moved += Math.abs(dy); sc.scrollTop -= dy; vel = dy / Math.max(1, now - lastT); last = q; lastT = now;
+    }, { passive: false });
+    document.addEventListener('touchend', () => {
+      if (!sc || Math.abs(vel) < 0.05) return; const el = sc; let v = vel * 16;
+      const glide = () => { if (Math.abs(v) < 0.4) return; el.scrollTop -= v; v *= 0.94; requestAnimationFrame(glide); }; requestAnimationFrame(glide);
+    }, { passive: true });
     this.touchUI = matchMedia('(pointer:coarse)').matches;
   },
   show(name) {
@@ -237,7 +248,7 @@ G.UI = {
   pop(text, pos, cls) {
     const v = pos.clone().project(this.app.camera); if (v.z > 1) return;
     const el = document.createElement('div'); el.className = 'pop ' + (cls || 'white'); el.textContent = text;
-    el.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - v.y) / 2 * innerHeight) + 'px';
+    el.style.left = ((v.x + 1) / 2 * G.View.w) + 'px'; el.style.top = ((1 - v.y) / 2 * G.View.h) + 'px';
     this.$('pops').appendChild(el); setTimeout(() => el.remove(), 1150);
   },
   banner(text, cls, sub) {

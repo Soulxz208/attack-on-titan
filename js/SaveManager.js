@@ -28,8 +28,12 @@ G.SaveManager = {
       if (!id || !this.data.owned[id]) this.data.lineup[slot] = def.lineup[slot];
       if (!this.data.owned[this.data.lineup[slot]]) this.data.owned[this.data.lineup[slot]] = { lv: 1, star: 1, shards: 0 };
     });
+    // mở khoá toàn bộ nhân vật
+    let added = false;
+    G.CHARACTERS.forEach(c => { if (!this.data.owned[c.id]) { this.data.owned[c.id] = { lv: 1, star: 1, shards: 0 }; added = true; } });
+    if (added) this.save();
     return this.data;
   },
   save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); } catch (e) { /* storage bị chặn: chơi tiếp không lưu */ } },
-  reset() { try { localStorage.removeItem(this.KEY); } catch (e) {} this.data = this.defaults(); this.save(); }
+  reset() { try { localStorage.removeItem(this.KEY); } catch (e) {} this.load(); this.save(); }
 };

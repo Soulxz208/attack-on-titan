@@ -24,6 +24,22 @@ G.Input = {
   endFrame() { this.pr.clear(); }
 };
 
+/* Khung nhìn: trên điện thoại dựng dọc, xoay cả game 90° để luôn chơi màn ngang. */
+G.View = {
+  rot: false, w: 1, h: 1,
+  update() {
+    const coarse = matchMedia('(pointer:coarse)').matches, W = innerWidth, H = innerHeight;
+    this.rot = coarse && H > W; this.w = this.rot ? H : W; this.h = this.rot ? W : H;
+    const R = document.documentElement;
+    R.classList.toggle('rot', this.rot); R.classList.toggle('coarse', coarse);
+    R.classList.toggle('narrow', this.w <= 760); R.classList.toggle('compact', this.h <= 560);
+    R.style.setProperty('--W', this.w + 'px'); R.style.setProperty('--H', this.h + 'px');
+  },
+  // toạ độ màn hình → toạ độ trong game
+  pt(x, y) { return this.rot ? { x: y, y: innerWidth - x } : { x, y }; }
+};
+G.View.update();
+
 G.App = {
   screen: 'lobby', paused: false, match: null,
   init() {
@@ -44,6 +60,9 @@ G.App = {
     G.Input.init(); G.UI.init(this);
     this.bindDrag();
     addEventListener('resize', () => this.resize()); this.resize();
+    addEventListener('orientationchange', () => setTimeout(() => this.resize(), 250));
+    const lockLand = () => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
+    addEventListener('pointerdown', lockLand, { once: true });
     const unlock = () => { G.AudioManager.init(); };
     addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
     const q = new URLSearchParams(location.search);
@@ -56,13 +75,14 @@ G.App = {
     document.getElementById('boot').classList.add('done');
   },
   resize() {
-    const w = innerWidth, h = innerHeight;
+    G.View.update();
+    const w = G.View.w, h = G.View.h;
     this.renderer.setSize(w, h); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
     if (this.gCam) { this.gCam.aspect = w / h; this.gCam.updateProjectionMatrix(); }
     this.applyShift();
   },
   applyShift() {
-    const w = innerWidth, h = innerHeight;
+    const w = G.View.w, h = G.View.h;
     if (Math.abs(this.curShift) > 0.001) this.camera.setViewOffset(w, h, -w * this.curShift, 0, w, h); else this.camera.clearViewOffset();
   },
 
@@ -73,7 +93,7 @@ G.App = {
     if (name !== 'roster' && this.preview) { this.preview.dispose(); this.preview = null; }
     if (name === 'lobby') this.buildLobby();
     if ((name === 'lobby' || name === 'roster' || name === 'gacha') && this.match) { this.match.dispose(); this.match = null; G.AudioManager.stopCrowd(); }
-    this.viewShift = name === 'roster' ? 0.2 : name === 'lobby' ? (innerWidth > 900 ? -0.12 : 0) : 0;
+    this.viewShift = name === 'roster' ? 0.2 : name === 'lobby' ? (G.View.w > 900 ? -0.12 : 0) : 0;
     G.UI.show(name, prev);
   },
   pickCaptain() {
@@ -98,10 +118,10 @@ G.App = {
   },
   bindDrag() {
     const el = this.renderer.domElement; let dragging = false, lx = 0;
-    el.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; if (this.screen === 'gachaAnim') this.skipGacha(); });
+    el.addEventListener('pointerdown', e => { dragging = true; lx = G.View.pt(e.clientX, e.clientY).x; if (this.screen === 'gachaAnim') this.skipGacha(); });
     addEventListener('pointerup', () => dragging = false);
     addEventListener('pointermove', e => {
-      if (!dragging) return; const dx = e.clientX - lx; lx = e.clientX;
+      if (!dragging) return; const x = G.View.pt(e.clientX, e.clientY).x, dx = x - lx; lx = x;
       this.dragRot = (this.dragRot || 0) + dx * 0.012; this.dragHold = 2.5;
     });
   },
@@ -160,9 +180,9 @@ G.App = {
       this.camPos.set(0, 6, 14); this.camLook.set(0, 0.5, 0);
     } else if ((this.screen === 'match' || this.screen === 'summary') && this.match) {
       if (!this.paused) this.match.update(dt);
-      const b = this.match.ball.p, aspect = innerWidth / innerHeight, k = Math.max(1, Math.min(1.9, 1.55 / aspect));
+      const b = this.match.ball.p, aspect = G.View.w / G.View.h, k = Math.max(1, Math.min(1.9, 1.55 / aspect));
       this.camBX = (this.camBX || 0) + (Math.max(-2.2, Math.min(2.2, b.x * 0.22)) - (this.camBX || 0)) * Math.min(1, dt * 2);
-      this.camPos.set(this.camBX - 4.2 * k, 14.2 * k, 13.4 * k + 0.4); this.camLook.set(this.camBX * 0.9 - 0.4, 0.3, 0.4);
+      this.camPos.set(this.camBX, 14.2 * k, 13.4 * k + 0.4); this.camLook.set(this.camBX, 0.3, 0.4);
       if (this.screen === 'summary') { this.camPos.set(-6.5, 5.5, 10.5); this.camLook.set(-4.2, 0.6, 0.5); }
     }
     // camera điện ảnh (Tuyệt kỹ / điểm kết thúc set)
