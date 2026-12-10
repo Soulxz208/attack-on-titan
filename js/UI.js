@@ -17,12 +17,19 @@ G.UI = {
     // điều khiển cảm ứng
     const joy = $('joy'), knob = joy.firstElementChild; let jid = null;
     const jm = e => { const r = joy.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), z = (e.clientY - r.top - r.height / 2) / (r.height / 2);
-      const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } G.Input.virt.x = x; G.Input.virt.z = z; knob.style.transform = `translate(${x * 38}px,${z * 38}px)`; };
+      const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } G.Input.virt.x = x; G.Input.virt.z = z; const k = r.width / 2 - 18; knob.style.transform = `translate(${x * k}px,${z * k}px)`; };
     joy.addEventListener('pointerdown', e => { jid = e.pointerId; joy.setPointerCapture(jid); jm(e); });
     joy.addEventListener('pointermove', e => { if (e.pointerId === jid) jm(e); });
     const jr = () => { jid = null; G.Input.virt.x = G.Input.virt.z = 0; knob.style.transform = ''; };
     joy.addEventListener('pointerup', jr); joy.addEventListener('pointercancel', jr);
     document.querySelectorAll('.tbtns button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); G.Input.press(b.dataset.a); }));
+    // chặn zoom bằng 2 ngón, chạm đúp và menu giữ lâu (iOS bỏ qua user-scalable=no)
+    const no = e => e.preventDefault();
+    ['gesturestart', 'gesturechange', 'gestureend', 'contextmenu', 'dblclick'].forEach(t => document.addEventListener(t, no, { passive: false }));
+    document.addEventListener('touchmove', e => { if (e.touches.length > 1 || e.scale && e.scale !== 1) e.preventDefault(); }, { passive: false });
+    let lastEnd = 0;
+    document.addEventListener('touchend', e => { const t = Date.now(); if (t - lastEnd < 320 && !e.target.closest('.scroll,.modal .box,.summ .box,#scr-gacha .wrap,#gres')) e.preventDefault(); lastEnd = t; }, { passive: false });
+    this.touchUI = matchMedia('(pointer:coarse)').matches;
   },
   show(name) {
     document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === 'scr-' + name));
@@ -210,6 +217,12 @@ G.UI = {
     this.set('h-legend', `<kbd>WASD</kbd><span>Di chuyển / ngắm</span><kbd>J</kbd><span>Đỡ • Chuyền</span><kbd>Space</kbd><span>Đập • Chắn • Giao</span><kbd>Shift</kbd><span>Lăn cứu bóng</span><kbd>K</kbd><span>Tuyệt kỹ</span><kbd>Tab</kbd><span>Đổi người</span><kbd>P</kbd><span>Tạm dừng</span>`);
   },
   hint(m) {
+    const h = this.hint0(m);
+    if (!this.touchUI) return h;
+    const map = { Space: 'NHẢY', J: 'ĐỠ', Shift: 'LĂN', K: 'TUYỆT KỸ', Tab: 'ĐỔI', WASD: 'cần điều khiển' };
+    return h.replace(/<kbd>([^<]+)<\/kbd>/g, (a, k) => `<kbd>${map[k] || k}</kbd>`).replace('SPACE/J', 'NHẢY/ĐỠ').replace('giữ ↑ công nhanh / ↓ biên cao', 'đẩy cần lên: công nhanh / xuống: biên cao');
+  },
+  hint0(m) {
     const p = m.control, pl = m.pl; if (!p) return '';
     if (m.phase === 'serve' && m.server === p) return m.sv.tossed ? 'Bấm lại SPACE/J đúng lúc bóng rơi tới tay!' : '<kbd>Space</kbd> Nhảy giao bóng • <kbd>J</kbd> Giao bóng bay • <kbd>WASD</kbd> Ngắm tâm đỏ';
     if (m.phase === 'serve') return 'Đối thủ chuẩn bị giao bóng — đứng vào vị trí đỡ!';
