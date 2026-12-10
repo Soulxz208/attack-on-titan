@@ -21,6 +21,8 @@ G.Input = {
     const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; }
     return { x, z };
   },
+  // camera trực diện (sau lưng đội nhà, nhìn về lưới): lên = tiến về lưới (+x), phải = +z
+  worldAxis() { const a = this.axis(); return { x: -a.z, z: a.x }; },
   endFrame() { this.pr.clear(); }
 };
 
@@ -181,8 +183,9 @@ G.App = {
     } else if ((this.screen === 'match' || this.screen === 'summary') && this.match) {
       if (!this.paused) this.match.update(dt);
       const b = this.match.ball.p, aspect = G.View.w / G.View.h, k = Math.max(1, Math.min(1.9, 1.55 / aspect));
-      this.camBX = (this.camBX || 0) + (Math.max(-2.2, Math.min(2.2, b.x * 0.22)) - (this.camBX || 0)) * Math.min(1, dt * 2);
-      this.camPos.set(this.camBX, 14.2 * k, 13.4 * k + 0.4); this.camLook.set(this.camBX, 0.3, 0.4);
+      // góc nhìn trực diện: sau lưng đội nhà, nhìn qua lưới sang sân đối thủ
+      this.camBZ = (this.camBZ || 0) + (Math.max(-1.6, Math.min(1.6, b.z * 0.3)) - (this.camBZ || 0)) * Math.min(1, dt * 2);
+      this.camPos.set(-16.5 - 4 * (k - 1), 12.8 * k, this.camBZ); this.camLook.set(-0.2, 0, this.camBZ * 0.6);
       if (this.screen === 'summary') { this.camPos.set(-6.5, 5.5, 10.5); this.camLook.set(-4.2, 0.6, 0.5); }
     }
     // camera điện ảnh (Tuyệt kỹ / điểm kết thúc set)

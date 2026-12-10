@@ -240,6 +240,10 @@ html.compact .gres{max-height:100%;overflow:auto}
 /* khoá ngang: điện thoại dựng dọc thì xoay cả game 90° */
 html.rot #stage,html.rot #ui{inset:auto;top:0;left:0;width:var(--W);height:var(--H);transform-origin:0 0;transform:translateX(var(--H)) rotate(90deg)}
 html.rot #boot{writing-mode:vertical-rl}
+/* ô nhập mã quà */
+.codebox{display:flex;gap:8px}
+.codebox input{flex:1;min-width:0;font:800 16px "Be Vietnam Pro",sans-serif;letter-spacing:1px;text-transform:uppercase;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0d0d14;color:var(--ink);-webkit-user-select:text;user-select:text;touch-action:manipulation}
+.codebox input:focus{outline:2px solid var(--or);outline-offset:1px}
 </style>
 </head>
 <body>

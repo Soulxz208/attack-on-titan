@@ -304,11 +304,21 @@ G.UI = {
     const S = G.SaveManager.data;
     this.$('setbox').innerHTML = `<h2>Cài đặt</h2>
       <div class="acts"><button class="btn" id="st-snd">Âm thanh: ${S.sound ? 'BẬT' : 'TẮT'}</button></div>
+      <h3 style="margin:14px 0 6px">Nhập mã quà tặng</h3>
+      <div class="codebox"><input id="st-code" type="text" maxlength="24" placeholder="Nhập mã…" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn or" id="st-redeem">Đổi mã</button></div>
+      <p id="st-msg" style="min-height:1.4em;font-weight:800;margin:6px 0 10px"></p>
       <p style="color:var(--mute);font-size:13px">Tiến trình được tự động lưu trong trình duyệt này.</p>
       <div class="acts"><button class="btn" id="st-reset">Xoá dữ liệu & chơi lại từ đầu</button><button class="btn or" data-close="1">Đóng</button></div>
       <p id="st-confirm" style="display:none">Chắc chắn xoá toàn bộ tiến trình? <button class="btn" id="st-yes">Xoá</button></p>`;
     this.$('m-set').classList.add('on');
     this.$('st-snd').onclick = () => { S.sound = !S.sound; G.AudioManager.setEnabled(S.sound); G.SaveManager.save(); this.settings(); };
+    const redeem = () => {
+      const r = G.SaveManager.redeem(this.$('st-code').value), msg = this.$('st-msg');
+      msg.style.color = r.ok ? '#4ade80' : '#ff6b6b'; msg.textContent = r.msg;
+      if (r.ok) { this.$('st-code').value = ''; G.AudioManager.play('fanfare'); this.topbar(); this.toast(r.msg); }
+    };
+    this.$('st-redeem').onclick = redeem;
+    this.$('st-code').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') redeem(); };
     this.$('st-reset').onclick = () => { this.$('st-confirm').style.display = 'block'; };
     this.$('st-yes').onclick = () => { G.SaveManager.reset(); this.$('m-set').classList.remove('on'); this.app.setScreen('lobby'); this.toast('Đã tạo dữ liệu mới • 3000 Kim Cương tân thủ'); };
   }

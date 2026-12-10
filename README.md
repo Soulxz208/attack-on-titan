@@ -19,7 +19,7 @@ Thêm `?fast` vào URL để chơi trận ngắn 3 điểm.
 
 | Phím | Hành động |
 |---|---|
-| WASD / mũi tên | Di chuyển, ngắm khi đập/giao |
+| WASD / mũi tên | Di chuyển chủ công (lên = tiến về lưới), ngắm khi đập |
 | J / Z | Đỡ bóng, chuyền bóng |
 | Space | Nhảy đập, nhảy chắn, giao bóng |
 | Shift | Lăn cứu bóng |

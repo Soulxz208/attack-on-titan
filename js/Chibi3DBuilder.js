@@ -44,15 +44,19 @@ G.Chibi3DBuilder = (function () {
 
   /* ---------------- Khuôn mặt ---------------- */
   function drawFace(ctx, ch, expr, blink) {
-    const W = 512, H = 256, cx = 128, ey = 146;
+    const W = 512, H = 256, cx = 128, ey = 150;
+    ctx.setTransform(ctx.canvas.width / W, 0, 0, ctx.canvas.height / H, 0, 0);
     ctx.fillStyle = ch.skin; ctx.fillRect(0, 0, W, H);
     // cằm hơi tối để tạo khối
     const gr = ctx.createLinearGradient(0, 200, 0, 256); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(120,60,40,0.18)');
     ctx.fillStyle = gr; ctx.fillRect(0, 200, W, 56);
     if (ch.beard) { ctx.fillStyle = 'rgba(60,40,25,0.45)'; ctx.beginPath(); ctx.ellipse(cx, 212, 26, 13, 0, 0, Math.PI * 2); ctx.fill(); }
     // má hồng
-    ctx.fillStyle = 'rgba(255,120,130,0.33)';
-    [-1, 1].forEach(s => { ctx.beginPath(); ctx.ellipse(cx + s * 50, 178, 13, 7, 0, 0, Math.PI * 2); ctx.fill(); });
+    ctx.fillStyle = 'rgba(255,110,125,0.32)';
+    [-1, 1].forEach(s => { ctx.beginPath(); ctx.ellipse(cx + s * 52, 180, 15, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(220,70,90,0.55)'; ctx.lineWidth = 1.6; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(cx + s * 52 + k * 7 - 3, 184); ctx.lineTo(cx + s * 52 + k * 7 + 3, 176); ctx.stroke(); } });
+    // mũi
+    ctx.strokeStyle = 'rgba(150,80,60,0.7)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx + 2, 172); ctx.lineTo(cx - 1, 177); ctx.stroke();
 
     const st = ch.eyeStyle || 'default';
     let open = 1, lidIn = 0, lidOut = 0, brow = 0, browY = 0, iris = 0.78, pupil = 0.42, closedHappy = false;
@@ -67,7 +71,7 @@ G.Chibi3DBuilder = (function () {
     if (expr === 'surprised') { open *= 1.12; lidIn = -3; lidOut = -3; iris = 0.55; pupil = 0.25; brow = -0.35; browY = -8; }
     if (expr === 'sad') { lidOut += 8; lidIn -= 2; brow = -0.4; }
     if (expr === 'happy') closedHappy = true;
-    const w = 21, h = 27 * open, sep = 33;
+    const w = 25, h = 33 * open, sep = 38;
     [-1, 1].forEach(side => {
       const x = cx + side * sep, inner = x - side * w, outer = x + side * w;
       if (blink || closedHappy) {
@@ -80,26 +84,30 @@ G.Chibi3DBuilder = (function () {
         ctx.beginPath(); ctx.ellipse(x, ey, w, h, 0, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.clip();
         const ig = ctx.createLinearGradient(0, ey - h, 0, ey + h);
         ig.addColorStop(0, shade(ch.eye, 0.45)); ig.addColorStop(0.55, ch.eye); ig.addColorStop(1, shade(ch.eye, 1.6));
+        ctx.fillStyle = shade(ch.eye, 0.35); ctx.beginPath(); ctx.ellipse(x, ey + 3, w * iris + 2.5, h * 0.86 + 2.5, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = ig; ctx.beginPath(); ctx.ellipse(x, ey + 3, w * iris, h * 0.86, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.ellipse(x, ey + h * 0.45, w * iris * 0.7, h * 0.28, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#120a14'; ctx.beginPath();
         if (st === 'cat' && expr !== 'surprised') ctx.ellipse(x, ey + 4, w * 0.14, h * 0.52, 0, 0, Math.PI * 2);
         else ctx.ellipse(x, ey + 5, w * pupil, h * pupil, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x - 6, ey - 8, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(x + 6, ey + 9, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x - side * 7, ey - 9, 7.5, 9, -0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x + side * 7, ey + 11, 3.4, 0, Math.PI * 2); ctx.fill();
         // mí trên che theo góc
         const yIn = ey - h + lidIn, yOut = ey - h + lidOut;
         ctx.fillStyle = ch.skin; ctx.beginPath();
         ctx.moveTo(inner - side * 4, ey - h - 30); ctx.lineTo(inner - side * 4, yIn); ctx.lineTo(outer + side * 4, yOut); ctx.lineTo(outer + side * 4, ey - h - 30); ctx.fill();
         ctx.restore();
-        ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(inner, Math.max(yIn, ey - h * 0.85 + lidIn * 0.6)); ctx.lineTo(outer + side * 3, yOut - 1); ctx.stroke();
-        ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(outer + side * 2, yOut); ctx.lineTo(outer + side * 9, yOut - 6); ctx.stroke(); // lông mi
-        ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, ey + 1, w * 0.85, h * 0.95, 0, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+        // viền mi trên đậm kiểu anime + đuôi mi hất ra ngoài
+        ctx.strokeStyle = '#1b1220'; ctx.fillStyle = '#1b1220'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 7.5;
+        const yMid = Math.min(yIn, yOut) - 3;
+        ctx.beginPath(); ctx.moveTo(inner + side * 1, Math.max(yIn, ey - h * 0.8 + lidIn * 0.6)); ctx.quadraticCurveTo(x, yMid - 2, outer + side * 3, yOut); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(outer - side * 4, yOut - 3); ctx.lineTo(outer + side * 13, yOut - 9); ctx.lineTo(outer + side * 6, yOut + 4); ctx.closePath(); ctx.fill();
+        ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(x + side * w * 0.2, ey + h * 0.98); ctx.quadraticCurveTo(x + side * w * 0.8, ey + h * 0.9, outer + side * 1, ey + h * 0.45); ctx.stroke();
       }
       // lông mày
       ctx.strokeStyle = shade(ch.hair.style === 'bald' ? '#3a2a1a' : ch.hair.c, 0.55); ctx.lineWidth = 5;
-      const by = ey - 42 + browY;
+      const by = ey - 36 + browY;
       ctx.beginPath(); ctx.moveTo(x - side * 18, by + brow * 22); ctx.lineTo(x + side * 18, by - brow * 6); ctx.stroke();
     });
     // miệng
@@ -144,64 +152,105 @@ G.Chibi3DBuilder = (function () {
     const t = new T.CanvasTexture(c); t.anisotropy = 4; return t;
   }
 
-  /* ---------------- Tóc ---------------- */
+  /* ---------------- Tóc (lọn tóc anime: dải thuôn, dẹt, uốn cong) ---------------- */
+  function lockGeo(len, w, curl, twist) {
+    const g = new T.ConeGeometry(1, 1, 6, 7); g.translate(0, 0.5, 0);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const t = p.getY(i); let x = p.getX(i) * w, z = p.getZ(i) * w * 0.55;
+      const a = (twist || 0) * t, ca = Math.cos(a), sa = Math.sin(a), xr = x * ca - z * sa; z = x * sa + z * ca; x = xr;
+      p.setXYZ(i, x, t * len, z + curl * len * t * t);
+    }
+    g.computeVertexNormals(); return g;
+  }
+  function hullOutline(m, thick) {
+    const g = m.geometry.clone(), p = g.attributes.position, n = g.attributes.normal;
+    for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * thick, p.getY(i) + n.getY(i) * thick, p.getZ(i) + n.getZ(i) * thick);
+    const o = new T.Mesh(g, olMat()); o.userData.outline = true; o.userData.ownGeo = true; m.add(o);
+  }
   function buildHair(head, ch, r) {
     const H = ch.hair, mat = toon(H.c), mat2 = toon(H.c2 || H.c), R = rng(ch.id);
-    const UP = new T.Vector3(0, 1, 0);
-    const cap = (thetaLen, tilt, m, scale) => {
-      const g = new T.SphereGeometry(r * (scale || 1.07), 28, 16, 0, Math.PI * 2, 0, thetaLen);
-      const c = mesh(g, m || mat, head); c.rotation.x = -tilt; return c;
-    };
-    const spikeFrom = (base, dir, len, rad, m) => {
-      dir = dir.clone().normalize();
-      const g = new T.ConeGeometry(rad, len, 7);
-      const s = mesh(g, m || mat, head, { thick: 0.012 });
-      s.position.copy(base).addScaledVector(dir, len * 0.42);
-      s.quaternion.setFromUnitVectors(UP, dir); return s;
-    };
-    const spikeOut = (dir, len, rad, m) => { dir = dir.clone().normalize(); return spikeFrom(dir.clone().multiplyScalar(r * 0.86), dir, len, rad, m); };
-    const sph = (sr, pos, scl, m, rot) => {
-      const s = mesh(new T.SphereGeometry(sr, 16, 12), m || mat, head, { thick: 0.012 });
-      s.position.copy(pos); if (scl) s.scale.copy(scl); if (rot) s.rotation.set(rot[0], rot[1], rot[2]); return s;
-    };
+    const VY = new T.Vector3(0, 1, 0), DOWN = new T.Vector3(0, -1, 0), M4 = new T.Matrix4();
     const dirSph = (theta, phi) => new T.Vector3(Math.sin(theta) * Math.sin(phi), Math.cos(theta), Math.sin(theta) * Math.cos(phi));
-    const notFace = d => !(d.z > 0.45 && d.y < 0.5);
+    const tang = phi => new T.Vector3(Math.cos(phi), 0, -Math.sin(phi));
     const V = (x, y, z) => new T.Vector3(x * r, y * r, z * r);
+    // một lọn tóc: gốc, hướng, độ dài, bề rộng, độ uốn (về phía bendTo)
+    const lock = (base, dir, len, w, curl, bendTo, m, twist) => {
+      const Y = dir.clone().normalize(), Z = (bendTo || VY).clone(); Z.addScaledVector(Y, -Z.dot(Y));
+      if (Z.lengthSq() < 1e-4) Z.set(0, 0, 1); Z.normalize();
+      const X = new T.Vector3().crossVectors(Y, Z);
+      const s = new T.Mesh(lockGeo(len, w, curl, twist), m || mat); s.castShadow = true; s.userData.ownGeo = true;
+      s.position.copy(base); s.quaternion.setFromRotationMatrix(M4.makeBasis(X, Y, Z)); head.add(s); hullOutline(s, r * 0.035);
+      return s;
+    };
+    const cap = (thetaLen, tilt, m, scale, sx) => {
+      const g = new T.SphereGeometry(r * (scale || 1.06), 32, 18, 0, Math.PI * 2, 0, thetaLen);
+      const c = mesh(g, m || mat, head, { thick: 0.016 }); c.rotation.x = -tilt; if (sx) c.scale.set(sx, 1, 1); return c;
+    };
+    // lọn tóc ôm theo mặt cầu: từ góc θ0 đi xuống một cung arc (radian), dây cung làm hướng
+    const tangT = (th, phi) => new T.Vector3(Math.cos(th) * Math.sin(phi), -Math.sin(th), Math.cos(th) * Math.cos(phi));
+    const along = (th0, phi, arc, w, o) => {
+      o = o || {};
+      const thm = th0 + arc / 2, nm = dirSph(thm, phi), base = dirSph(th0, phi).multiplyScalar(r * (o.lift || 1.02));
+      const d = tangT(thm, phi).addScaledVector(tang(phi), o.sweep || 0).addScaledVector(nm, o.out || 0.08);
+      const len = 2 * Math.sin(arc / 2) * r * 1.05 * (0.9 + R() * 0.2);
+      return lock(base, d, len, w * (0.9 + R() * 0.2), o.curl == null ? 0.12 : o.curl, nm, o.m, o.twist);
+    };
+    // tóc mái che trán: n lọn toả từ đường chân tóc xuống, có thể chải lệch (sweep)
+    const bangs = (n, spread, len, w, opt) => {
+      opt = opt || {};
+      for (let i = 0; i < n; i++) {
+        const u = n === 1 ? 0 : i / (n - 1) * 2 - 1, phi = u * spread + (opt.shift || 0);
+        const arc = (len / r) * 1.45 * (1 - Math.abs(u) * (opt.taper == null ? 0.3 : opt.taper));
+        along(opt.theta || 0.55, phi, arc, w, { sweep: (opt.sweep || 0) + u * (opt.fan || 0.25), out: (opt.out || 0.5) * 0.25, curl: opt.curl == null ? 0.15 : opt.curl,
+          m: (opt.mat2 && R() < opt.mat2) ? mat2 : opt.m });
+      }
+    };
+    const sides = (len, w, opt) => { opt = opt || {}; [-1, 1].forEach(s => along(opt.theta || 0.75, s * (opt.phi || 1.2), len / r, w, { sweep: -s * 0.05, out: 0.05, curl: 0.1, m: opt.m })); };
+    const nape = (n, len, w, opt) => { opt = opt || {}; for (let i = 0; i < n; i++) {
+      const phi = Math.PI + (i / Math.max(1, n - 1) * 2 - 1) * (opt.spread || 1.3);
+      along(opt.theta || 1.1, phi, len / r, w, { out: (opt.out || 0.3) * 0.4, curl: opt.curl == null ? 0.25 : opt.curl, m: opt.m });
+    } };
+    // lọn tóc dựng trên đỉnh/xung quanh đầu (tóc xù, tóc dựng)
+    const crown = (n, thMin, thMax, len, w, opt) => { opt = opt || {}; for (let i = 0; i < n; i++) {
+      const th = thMin + R() * (thMax - thMin), phi = (opt.phi0 || 0) + (R() - 0.5) * 2 * (opt.phiSpread || Math.PI), nrm = dirSph(th, phi);
+      if (nrm.z > 0.55 && nrm.y < 0.55 && !opt.front) continue;
+      const d = nrm.clone().addScaledVector(VY, opt.up || 0.3);
+      lock(nrm.clone().multiplyScalar(r * 0.9), d, len * (0.8 + R() * 0.45), w * (0.85 + R() * 0.3), opt.curl == null ? 0.25 : opt.curl, VY, (opt.mat2 && R() < opt.mat2) ? mat2 : opt.m, (R() - 0.5) * 0.6);
+    } };
     switch (H.style) {
-      case 'spiky': {
-        cap(1.5, 0.35);
-        for (let i = 0; i < 30; i++) {
-          const d = dirSph(0.15 + R() * 1.55, R() * Math.PI * 2); if (!notFace(d)) continue;
-          spikeOut(d, r * (0.5 + R() * 0.4), r * (0.2 + R() * 0.07), R() < 0.2 ? mat2 : mat);
-        }
-        for (let i = 0; i < 5; i++) { const x = -0.5 + i * 0.25; spikeFrom(V(x, 0.6, 0.72), new T.Vector3(x * 0.6, -0.55, 0.75), r * 0.55, r * 0.17); }
-        break; }
-      case 'bowl': {
-        cap(1.62, 0.12);
-        sph(r * 0.92, V(0, 0.5, 0.52), new T.Vector3(1.08, 0.4, 0.55));
-        [-1, 1].forEach(s => sph(r * 0.5, V(s * 0.82, 0.05, 0.12), new T.Vector3(0.6, 1.15, 0.95)));
-        for (let i = 0; i < 4; i++) { const x = -0.45 + i * 0.3; spikeFrom(V(x, 0.42, 0.88), new T.Vector3(0, -1, 0.15), r * 0.28, r * 0.13); }
-        break; }
-      case 'spikeup': {
-        cap(1.38, 0.3);
-        for (let i = 0; i < 18; i++) {
-          const d = dirSph(0.1 + R() * 0.95, R() * Math.PI * 2); if (!notFace(d)) continue;
-          spikeOut(d.add(new T.Vector3(0, 0.6, 0)), r * (0.65 + R() * 0.4), r * (0.22 + R() * 0.06));
-        }
-        if (H.c2 && H.c2 !== H.c) spikeFrom(V(0, 0.75, 0.55), new T.Vector3(0, 0.75, 0.62), r * 0.95, r * 0.24, mat2);
-        else spikeFrom(V(0, 0.75, 0.55), new T.Vector3(0, 0.7, 0.7), r * 0.7, r * 0.22);
-        break; }
-      case 'neat': {
-        cap(1.56, 0.3);
-        for (let i = 0; i < 4; i++) { const x = -0.5 + i * 0.3; spikeFrom(V(x, 0.62, 0.72), new T.Vector3(0.55, -0.7, 0.45), r * 0.58, r * 0.2); }
-        [-1, 1].forEach(s => spikeFrom(V(s * 0.86, 0.35, 0.05), new T.Vector3(s * 0.15, -1, 0.1), r * 0.62, r * 0.24));
-        for (let i = 0; i < 5; i++) spikeOut(dirSph(0.9 + R() * 0.6, Math.PI + (R() - 0.5) * 2.4), r * 0.4, r * 0.24);
-        break; }
-      case 'short': {
-        cap(1.5, 0.3);
-        for (let i = 0; i < 10; i++) { const d = dirSph(0.2 + R() * 1.2, R() * Math.PI * 2); if (notFace(d)) spikeOut(d, r * (0.25 + R() * 0.18), r * 0.2); }
-        for (let i = 0; i < 4; i++) { const x = -0.42 + i * 0.28; spikeFrom(V(x, 0.62, 0.72), new T.Vector3(x * 0.4, -0.75, 0.55), r * 0.4, r * 0.17); }
-        break; }
+      case 'spiky':
+        cap(1.55, 0.53, null, 1.04);
+        crown(34, 0.12, 1.75, r * 0.72, r * 0.34, { up: 0.35, curl: 0.3, mat2: 0.22 });
+        bangs(7, 0.95, r * 0.78, r * 0.3, { out: 0.7, fan: 0.45, curl: -0.1, mat2: 0.2 });
+        sides(r * 0.7, r * 0.26);
+        break;
+      case 'bowl':
+        cap(1.64, 0.62, null, 1.08, 1.04);
+        bangs(10, 1.2, r * 0.74, r * 0.27, { out: 0.42, fan: 0.08, taper: 0.1, theta: 0.6 });
+        sides(r * 0.95, r * 0.3, { phi: 1.3, theta: 0.9 });
+        nape(6, r * 0.5, r * 0.3, { out: 0.35 });
+        break;
+      case 'spikeup':
+        cap(1.42, 0.40, null, 1.03);
+        crown(22, 0.08, 1.15, r * 0.82, r * 0.32, { up: 0.9, curl: 0.15 });
+        bangs(4, 0.6, r * 0.45, r * 0.24, { out: 0.9, fan: 0.4, curl: 0.2 });
+        if (H.c2 && H.c2 !== H.c) lock(V(0, 0.82, 0.5), new T.Vector3(0, 0.75, 0.66), r * 1.0, r * 0.36, 0.35, VY, mat2);
+        nape(5, r * 0.4, r * 0.3);
+        break;
+      case 'neat':
+        cap(1.56, 0.54, null, 1.06);
+        bangs(7, 0.9, r * 0.7, r * 0.3, { sweep: 0.7, fan: 0.1, out: 0.55, curl: -0.15 });
+        sides(r * 0.7, r * 0.28);
+        nape(5, r * 0.45, r * 0.32);
+        crown(6, 0.4, 1.3, r * 0.4, r * 0.3, { phi0: Math.PI, phiSpread: 1.4, up: 0.1 });
+        break;
+      case 'short':
+        cap(1.5, 0.48, null, 1.04);
+        crown(14, 0.2, 1.4, r * 0.38, r * 0.3, { up: 0.35, curl: 0.2 });
+        bangs(6, 0.8, r * 0.48, r * 0.27, { out: 0.75, fan: 0.35, curl: 0 });
+        nape(4, r * 0.32, r * 0.3);
+        break;
       case 'bald': {
         const m = new T.Mesh(new T.SphereGeometry(r * 1.004, 24, 12, 0, Math.PI * 2, 0, 1.45),
           new T.MeshToonMaterial({ color: new T.Color(H.c), gradientMap: gradient(), transparent: true, opacity: 0.55 }));
@@ -210,65 +259,59 @@ G.Chibi3DBuilder = (function () {
         shine.position.set(-r * 0.3, r * 0.82, r * 0.35); shine.scale.set(1.4, 0.5, 1); head.add(shine);
         break; }
       case 'bun': {
-        cap(1.6, 0.28);
-        sph(r * 0.36, V(0, 0.62, -0.92), null);
+        cap(1.6, 0.58, null, 1.05);
+        const bun = mesh(new T.SphereGeometry(r * 0.38, 16, 12), mat, head, { thick: 0.014 }); bun.position.copy(V(0, 0.6, -0.95));
         const tie = mesh(new T.TorusGeometry(r * 0.2, r * 0.06, 8, 16), toon('#2b2b33'), head, { outline: false });
-        tie.position.copy(V(0, 0.5, -0.82)); tie.rotation.x = 0.9;
-        [-1, 1].forEach(s => spikeFrom(V(s * 0.62, 0.45, 0.72), new T.Vector3(s * 0.12, -1, 0.05), r * 0.85, r * 0.12));
-        for (let i = 0; i < 3; i++) spikeFrom(V(-0.35 + i * 0.3, 0.68, 0.68), new T.Vector3(0.4, -0.65, 0.5), r * 0.45, r * 0.16);
+        tie.position.copy(V(0, 0.5, -0.84)); tie.rotation.x = 0.9;
+        bangs(4, 0.55, r * 0.8, r * 0.24, { sweep: 0.5, out: 0.5 });
+        sides(r * 1.15, r * 0.2, { phi: 1.0, theta: 0.8 });
         break; }
-      case 'curly': {
-        cap(1.52, 0.33);
-        for (let i = 0; i < 30; i++) {
-          const d = dirSph(0.1 + R() * 1.45, R() * Math.PI * 2); if (!notFace(d)) continue;
-          sph(r * (0.24 + R() * 0.1), d.multiplyScalar(r * 1.02), null);
+      case 'curly':
+        cap(1.52, 0.50, null, 1.05);
+        for (let i = 0; i < 26; i++) {
+          const th = 0.1 + R() * 1.45, phi = R() * Math.PI * 2, d = dirSph(th, phi); if (d.z > 0.5 && d.y < 0.55) continue;
+          const s = mesh(new T.SphereGeometry(r * (0.25 + R() * 0.1), 14, 10), mat, head, { thick: 0.012 }); s.position.copy(d.multiplyScalar(r * 1.02));
         }
-        for (let i = 0; i < 5; i++) sph(r * 0.21, V(-0.5 + i * 0.25, 0.56, 0.8), null);
-        break; }
-      case 'messy': {
-        cap(1.52, 0.3);
-        for (let i = 0; i < 22; i++) {
-          const d = dirSph(0.5 + R() * 1.1, R() * Math.PI * 2); if (!notFace(d)) continue;
-          d.y *= 0.5; spikeOut(d, r * (0.55 + R() * 0.4), r * (0.22 + R() * 0.08));
-        }
-        spikeOut(new T.Vector3(0.1, 1, -0.2), r * 0.7, r * 0.22);
-        sph(r * 0.5, V(-0.36, 0.02, 0.86), new T.Vector3(0.62, 1.2, 0.42), null, [0, 0, -0.35]);
-        spikeFrom(V(0.25, 0.6, 0.78), new T.Vector3(0.5, -0.7, 0.4), r * 0.5, r * 0.18);
-        break; }
-      case 'pudding': {
-        cap(1.32, 0.26, mat2);
-        const band = new T.Mesh(new T.SphereGeometry(r * 1.11, 28, 14, Math.PI / 2 + 0.95, Math.PI * 2 - 1.9, 0.85, 1.25),
-          new T.MeshToonMaterial({ color: new T.Color(H.c), gradientMap: gradient(), side: T.DoubleSide }));
-        band.castShadow = true; band.rotation.x = -0.15; head.add(band); outline(band, 0.012);
-        for (let i = 0; i < 5; i++) { const x = -0.55 + i * 0.275; spikeFrom(V(x, 0.55, 0.76), new T.Vector3(x * 0.5, -1, 0.35), r * 0.62, r * 0.17, mat); }
-        [-1, 1].forEach(s => spikeFrom(V(s * 0.9, -0.1, 0.25), new T.Vector3(s * 0.1, -1, 0), r * 0.55, r * 0.22));
-        break; }
-      case 'horned': {
-        cap(1.48, 0.3);
+        bangs(6, 0.85, r * 0.55, r * 0.3, { curl: 0.6, out: 0.6, fan: 0.3 });
+        break;
+      case 'messy':
+        cap(1.52, 0.50, null, 1.05);
+        crown(20, 0.5, 1.6, r * 0.75, r * 0.32, { up: -0.1, curl: 0.35 });
+        bangs(5, 0.7, r * 0.85, r * 0.3, { out: 0.45, fan: 0.3, shift: 0.15 });
+        lock(V(-0.3, 0.6, 0.78), new T.Vector3(-0.15, -1, 0.35), r * 1.15, r * 0.42, -0.2, new T.Vector3(0, 0, -1));
+        sides(r * 0.8, r * 0.28); nape(6, r * 0.55, r * 0.3);
+        break;
+      case 'pudding':
+        cap(1.32, 0.30, mat2, 1.06);
+        cap(1.6, 0.58, mat, 1.03);
+        bangs(9, 1.1, r * 0.9, r * 0.27, { out: 0.35, fan: 0.12, taper: 0.05 });
+        sides(r * 1.15, r * 0.3, { phi: 1.35, theta: 0.9 });
+        nape(7, r * 0.8, r * 0.3, { out: 0.3, curl: 0.05 });
+        break;
+      case 'horned':
+        cap(1.5, 0.48, null, 1.04);
         [-1, 1].forEach(s => {
-          spikeFrom(V(s * 0.42, 0.72, -0.05), new T.Vector3(s * 0.55, 0.85, -0.12), r * 1.15, r * 0.33);
-          spikeFrom(V(s * 0.62, 0.55, 0.2), new T.Vector3(s * 0.75, 0.6, 0.12), r * 0.85, r * 0.2, mat2);
-          spikeFrom(V(s * 0.3, 0.8, -0.35), new T.Vector3(s * 0.4, 0.8, -0.45), r * 0.75, r * 0.2, mat2);
+          lock(V(s * 0.4, 0.75, 0), new T.Vector3(s * 0.55, 0.9, -0.1), r * 1.3, r * 0.45, 0.25, new T.Vector3(s, 0, 0));
+          lock(V(s * 0.6, 0.55, 0.2), new T.Vector3(s * 0.8, 0.6, 0.1), r * 0.95, r * 0.3, 0.2, VY, mat2);
+          lock(V(s * 0.3, 0.8, -0.35), new T.Vector3(s * 0.45, 0.8, -0.5), r * 0.85, r * 0.3, 0.2, VY, mat2);
         });
-        for (let i = 0; i < 14; i++) {
-          const d = dirSph(0.7 + R() * 1.0, Math.PI + (R() - 0.5) * 3.2); if (!notFace(d)) continue;
-          spikeOut(d, r * (0.45 + R() * 0.35), r * 0.22, R() < 0.35 ? mat2 : mat);
-        }
-        for (let i = 0; i < 4; i++) { const x = -0.4 + i * 0.27; spikeFrom(V(x, 0.62, 0.72), new T.Vector3(x * 0.5, -0.5, 0.8), r * 0.45, r * 0.17); }
-        break; }
-      case 'shortolive': {
-        cap(1.48, 0.34);
-        for (let i = 0; i < 4; i++) { const x = -0.4 + i * 0.27; spikeFrom(V(x, 0.62, 0.74), new T.Vector3(0.2, -0.75, 0.6), r * 0.42, r * 0.18); }
-        for (let i = 0; i < 8; i++) { const d = dirSph(0.15 + R() * 0.9, R() * Math.PI * 2); if (notFace(d)) spikeOut(d, r * 0.28, r * 0.2); }
-        break; }
-      case 'sidepart': {
-        cap(1.52, 0.3);
-        for (let i = 0; i < 4; i++) { const x = -0.55 + i * 0.22; spikeFrom(V(x, 0.62, 0.74), new T.Vector3(0.8, -0.5, 0.35), r * 0.7, r * 0.2); }
-        spikeFrom(V(0.42, 0.68, 0.62), new T.Vector3(0.35, 0.7, 0.4), r * 0.45, r * 0.2);
+        crown(14, 0.7, 1.7, r * 0.55, r * 0.3, { phi0: Math.PI, phiSpread: 1.6, up: 0.1, mat2: 0.3 });
+        bangs(5, 0.7, r * 0.6, r * 0.28, { out: 0.7, fan: 0.35 });
+        break;
+      case 'shortolive':
+        cap(1.48, 0.46, null, 1.04);
+        crown(10, 0.15, 1.1, r * 0.3, r * 0.3, { up: 0.4, curl: 0.1 });
+        bangs(5, 0.7, r * 0.42, r * 0.28, { sweep: 0.35, out: 0.8, curl: 0.05 });
+        nape(4, r * 0.3, r * 0.3);
+        break;
+      case 'sidepart':
+        cap(1.52, 0.50, null, 1.05);
+        bangs(6, 0.85, r * 0.85, r * 0.3, { sweep: 0.95, out: 0.5, fan: 0.1, shift: -0.2 });
+        lock(V(0.42, 0.7, 0.6), new T.Vector3(0.4, 0.7, 0.45), r * 0.5, r * 0.3, 0.2, VY);
         const part = mesh(new T.CylinderGeometry(r * 0.03, r * 0.03, r * 1.2, 6), mat2, head, { outline: false });
         part.position.copy(V(0.32, 1.03, 0)); part.rotation.x = Math.PI / 2;
-        for (let i = 0; i < 8; i++) { const d = dirSph(0.8 + R() * 0.8, Math.PI + (R() - 0.5) * 2.6); if (notFace(d)) spikeOut(d, r * 0.38, r * 0.22); }
-        break; }
+        sides(r * 0.75, r * 0.28); nape(5, r * 0.45, r * 0.3);
+        break;
     }
   }
 
@@ -288,7 +331,7 @@ G.Chibi3DBuilder = (function () {
     opt = opt || {};
     const sc = G.SCHOOLS[ch.school], libero = !!opt.libero;
     const col = libero ? sc.li : sc;
-    const h = ch.h, headR = h / 4.4, rest = h - headR * 2, legLen = rest * 0.45, torsoLen = rest * 0.55;
+    const h = ch.h, headR = h / 4.2, rest = h - headR * 2, legLen = rest * 0.45, torsoLen = rest * 0.55;
     const broad = Math.sqrt(h / 1.6);
     const rB = headR * 0.56 * broad, rT = headR * 0.66 * broad;
     const skin = toon(ch.skin), jerseyCol = toon(col.jersey), shortsMat = toon(libero ? col.jersey : sc.shorts);
@@ -298,16 +341,22 @@ G.Chibi3DBuilder = (function () {
     // thân (áo có số)
     const jTex = jerseyTexture(ch, sc, libero);
     const bodyMat = new T.MeshToonMaterial({ map: jTex, gradientMap: gradient() });
-    const body = mesh(new T.CylinderGeometry(rT, rB, torsoLen * 0.9, 24, 1, false, Math.PI / 2), bodyMat, torso, { thick: 0.016 });
-    body.position.y = torsoLen * 0.5;
-    const shoulder = mesh(new T.SphereGeometry(rT, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), jerseyCol, torso, { thick: 0.016 });
-    shoulder.position.y = torsoLen * 0.95; shoulder.scale.y = 0.45;
-    const shorts = mesh(new T.CylinderGeometry(rB * 1.05, rB * 1.12, torsoLen * 0.32, 20), shortsMat, torso, { thick: 0.016 });
-    shorts.position.y = torsoLen * 0.08;
+    // thân hình thang: vai rộng, eo thon, dẹt trước-sau
+    const body = mesh(new T.CylinderGeometry(rT * 1.08, rB * 0.88, torsoLen * 0.86, 28, 4, false, Math.PI / 2), bodyMat, torso, { thick: 0.016 });
+    body.position.y = torsoLen * 0.52; body.scale.z = 0.8;
+    const shoulder = mesh(new T.SphereGeometry(rT * 1.08, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), jerseyCol, torso, { thick: 0.016 });
+    shoulder.position.y = torsoLen * 0.95; shoulder.scale.set(1, 0.42, 0.8);
+    const neckM = mesh(new T.CylinderGeometry(headR * 0.2, headR * 0.24, torsoLen * 0.25, 12), skin, torso, { thick: 0.01 });
+    neckM.position.y = torsoLen * 1.02;
+    // quần đùi: cạp + hai ống loe
+    const shorts = mesh(new T.CylinderGeometry(rB * 0.92, rB * 0.98, torsoLen * 0.2, 22), shortsMat, torso, { thick: 0.016 });
+    shorts.position.y = torsoLen * 0.12; shorts.scale.z = 0.85;
+    [-1, 1].forEach(s => { const lg = mesh(new T.CylinderGeometry(rB * 0.5, rB * 0.6, torsoLen * 0.26, 14), shortsMat, torso, { thick: 0.014 });
+      lg.position.set(s * rB * 0.45, -torsoLen * 0.04, 0); lg.rotation.z = s * 0.12; });
     // đầu
     const neck = new T.Group(); neck.position.y = torsoLen; torso.add(neck);
     const headG = new T.Group(); headG.position.y = headR * 0.9; neck.add(headG);
-    const fc = document.createElement('canvas'); fc.width = 512; fc.height = 256; const fctx = fc.getContext('2d');
+    const fc = document.createElement('canvas'); fc.width = 1024; fc.height = 512; const fctx = fc.getContext('2d');
     drawFace(fctx, ch, 'normal', false);
     const fTex = new T.CanvasTexture(fc); fTex.anisotropy = 4;
     const headMat = new T.MeshToonMaterial({ map: fTex, gradientMap: gradient() });
@@ -319,9 +368,11 @@ G.Chibi3DBuilder = (function () {
     const armR = headR * 0.16, armLen = torsoLen * 0.62;
     const arms = [-1, 1].map(s => {
       const p = new T.Group(); p.position.set(s * (rT + armR * 0.55), torsoLen * 0.86, 0); torso.add(p);
-      const a = mesh(new T.CapsuleGeometry(armR, armLen, 4, 10), skin, p, { thick: 0.012 }); a.position.y = -armLen / 2 - armR * 0.3;
-      const sl = mesh(new T.CylinderGeometry(armR * 1.45, armR * 1.35, armLen * 0.42, 12), jerseyCol, p, { thick: 0.012 }); sl.position.y = -armLen * 0.18;
-      const hand = mesh(new T.SphereGeometry(armR * 1.3, 12, 10), skin, p, { thick: 0.012 }); hand.position.y = -armLen - armR * 0.6;
+      const a = mesh(new T.CapsuleGeometry(armR * 0.92, armLen, 4, 10), skin, p, { thick: 0.012 }); a.position.y = -armLen / 2 - armR * 0.3;
+      const sl = mesh(new T.CylinderGeometry(armR * 1.55, armR * 1.75, armLen * 0.4, 14), jerseyCol, p, { thick: 0.012 }); sl.position.y = -armLen * 0.16;
+      const cuff = new T.Mesh(new T.TorusGeometry(armR * 1.72, armR * 0.2, 6, 16), toon(col.trim)); cuff.rotation.x = Math.PI / 2; cuff.position.y = -armLen * 0.36; p.add(cuff);
+      const hand = mesh(new T.SphereGeometry(armR * 1.35, 14, 10), skin, p, { thick: 0.012 }); hand.position.y = -armLen - armR * 0.6; hand.scale.set(0.85, 1.15, 1);
+      const thumb = mesh(new T.CapsuleGeometry(armR * 0.38, armR * 0.6, 3, 6), skin, p, { thick: 0.008 }); thumb.position.set(-s * armR * 0.2, -armLen - armR * 0.2, armR * 0.9); thumb.rotation.x = 0.7;
       return p;
     });
     // chân
@@ -329,10 +380,11 @@ G.Chibi3DBuilder = (function () {
     const shoeMat = toon('#f5f5f5'), padMat = toon('#1f1f24'), sockMat = toon('#ffffff');
     const legs = [-1, 1].map(s => {
       const p = new T.Group(); p.position.set(s * rB * 0.5, 0, 0); hips.add(p);
-      const l = mesh(new T.CapsuleGeometry(legR, legLen * 0.62, 4, 10), skin, p, { thick: 0.012 }); l.position.y = -legLen * 0.48;
+      const l = mesh(new T.CapsuleGeometry(legR * 0.95, legLen * 0.62, 4, 10), skin, p, { thick: 0.012 }); l.position.y = -legLen * 0.48;
       const pad = mesh(new T.CylinderGeometry(legR * 1.25, legR * 1.25, legLen * 0.2, 12), padMat, p, { thick: 0.01 }); pad.position.y = -legLen * 0.52;
       const sock = mesh(new T.CylinderGeometry(legR * 1.08, legR * 1.08, legLen * 0.2, 12), sockMat, p, { outline: false }); sock.position.y = -legLen * 0.8;
-      const shoe = mesh(new T.SphereGeometry(legR * 1.45, 14, 10), shoeMat, p, { thick: 0.012 }); shoe.position.set(0, -legLen + legR * 0.6, legR * 0.45); shoe.scale.set(1, 0.62, 1.45);
+      const shoe = mesh(new T.SphereGeometry(legR * 1.45, 16, 12), shoeMat, p, { thick: 0.012 }); shoe.position.set(0, -legLen + legR * 0.62, legR * 0.5); shoe.scale.set(1, 0.6, 1.55);
+      const sole = new T.Mesh(new T.CylinderGeometry(legR * 1.4, legR * 1.45, legR * 0.25, 16), toon('#2a2a30')); sole.position.set(0, -legLen + legR * 0.14, legR * 0.5); sole.scale.z = 1.55; p.add(sole);
       const stripe = new T.Mesh(new T.BoxGeometry(legR * 3, legR * 0.35, legR * 2.4), toon(col.trim === '#ffffff' || col.trim === '#f5f5f5' ? sc.jersey : col.trim));
       stripe.position.copy(shoe.position).add(new T.Vector3(0, legR * 0.15, 0)); p.add(stripe);
       return p;
@@ -387,7 +439,7 @@ G.Chibi3DBuilder = (function () {
       },
       dispose() {
         root.traverse(o => {
-          if (o.isMesh) { if (o.geometry && !o.userData.outline) o.geometry.dispose(); }
+          if (o.isMesh) { if (o.geometry && (!o.userData.outline || o.userData.ownGeo)) o.geometry.dispose(); }
         });
         this.textures.forEach(t => t.dispose()); this.materials.forEach(m => m.dispose());
         if (root.parent) root.parent.remove(root);

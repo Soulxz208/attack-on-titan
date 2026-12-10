@@ -34,6 +34,19 @@ G.SaveManager = {
     if (added) this.save();
     return this.data;
   },
+  // mã quà tặng: mỗi mã dùng 1 lần cho mỗi dữ liệu lưu
+  CODES: { SOULX: { gems: 100000 } },
+  redeem(raw) {
+    const code = String(raw || '').trim().toUpperCase(), d = this.data, gift = this.CODES[code];
+    if (!code) return { ok: false, msg: 'Hãy nhập mã.' };
+    if (!gift) return { ok: false, msg: 'Mã không hợp lệ.' };
+    d.codes = d.codes || [];
+    if (d.codes.includes(code)) return { ok: false, msg: 'Mã này đã được sử dụng.' };
+    d.codes.push(code);
+    if (gift.gems) d.gems += gift.gems; if (gift.gold) d.gold += gift.gold; if (gift.tickets) d.tickets += gift.tickets;
+    this.save();
+    return { ok: true, msg: `Đổi mã thành công: +${(gift.gems || 0).toLocaleString('vi-VN')} Kim Cương!` };
+  },
   save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); } catch (e) { /* storage bị chặn: chơi tiếp không lưu */ } },
   reset() { try { localStorage.removeItem(this.KEY); } catch (e) {} this.load(); this.save(); }
 };

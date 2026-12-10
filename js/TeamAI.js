@@ -75,15 +75,15 @@
     /* ---------------- Vòng lặp ---------------- */
     update(dtReal) {
       if (this.slowT > 0) { this.slowT -= dtReal; if (this.slowT <= 0) this.timeScale = 1; }
-      let dt = Math.min(0.05, dtReal) * this.timeScale;
+      let dt = Math.min(0.05, dtReal) * this.timeScale * 1.15; // nhịp trận nhanh hơn 15%
       if (this.hitstop > 0) { this.hitstop -= dtReal; dt = 0; }
       this.time += dt; this.phaseT += dt;
       this.input(dtReal);
       switch (this.phase) {
-        case 'intro': if (this.phaseT > 1.4) this.startServe(this.serving); break;
+        case 'intro': if (this.phaseT > 0.9) this.startServe(this.serving); break;
         case 'serve': this.updateServe(dt); break;
         case 'rally': this.updateRally(dt); break;
-        case 'point': this.ballIdle(dt); if (this.phaseT > 2.5) { if (this.ending) this.finish(); else this.startServe(this.serving); } break;
+        case 'point': this.ballIdle(dt); if (this.phaseT > (this.ending ? 2.4 : 1.5)) { if (this.ending) this.finish(); else this.startServe(this.serving); } break;
         case 'end': this.ballIdle(dt); break;
       }
       this.updatePlayers(dt);
@@ -98,7 +98,7 @@
       const H = this.humanTeam();
       if (I.pressed('skill')) this.activateSkill(H);
       const p = this.control; if (!p || !this.isHuman(p)) return;
-      const ax = I.axis();
+      const ax = I.worldAxis();
       // ngắm khi giao bóng / đập bóng
       const aiming = (this.phase === 'serve' && this.server === p && !this.sv.hit) || (this.pl && this.pl.n === 2 && H.attackPlan && H.attackPlan.a === p);
       this.aiming = aiming;
@@ -177,7 +177,7 @@
       }));
       srv.target = null; srv.pos.set(T.side * 9.9, 0, (Math.random() < 0.5 ? -1 : 1) * rand(0.8, 2.6)); srv.vel.set(0, 0, 0);
       srv.yaw = T.side < 0 ? Math.PI / 2 : -Math.PI / 2;
-      this.sv = { tossed: false, hit: false, kind: null, hitH: 0, auto: rand(1.2, 2.0) };
+      this.sv = { tossed: false, hit: false, kind: null, hitH: 0, auto: rand(0.45, 0.9) };
       this.ball.held = srv; this.ball.live = false; this.ball.v.set(0, 0, 0); this.ball.spin = 0; this.ball.float = 0;
       const H = this.humanTeam();
       this.control = this.hero;
@@ -408,7 +408,7 @@
         if (!p.team.human && Math.abs(p.pos.x) < 1.8 && Math.random() < 0.06 + (1 - this.diff.err) * 0.05) { this.doDump(p); return true; }
         q = this.aiQ(p, 'set', 0);
       }
-      const I = this.app.input, ax = I.axis();
+      const I = this.app.input, ax = I.worldAxis();
       const choice = this.isHuman(p) ? (ax.z < -0.3 ? 'quick' : ax.z > 0.3 ? 'high' : null) : null;
       this.doSet(p, q, choice);
       return true;
@@ -670,7 +670,11 @@
       this.app.ui.banner(txt, win.human ? 'win' : 'lose', win.name);
       win.players.forEach(p => { p.chibi.setExpression('happy'); p.cele = 2.2; p.mood = 2.2; });
       lose.players.forEach(p => { p.chibi.setExpression('sad'); p.cele = -2.2; p.mood = 2.2; });
-      this.addHype(win, 9);
+      this.addHype(win, 12);
+      // chuỗi ghi điểm liên tiếp: thêm khí thế + lời hô
+      win.streak = (win.streak || 0) + 1; lose.streak = 0;
+      if (win.streak >= 3) { this.addHype(win, 6 * (win.streak - 2)); this.app.ui.toast(`🔥 ${win.name} ghi ${win.streak} điểm liên tiếp!`); }
+      if (Math.abs(win.score - lose.score) <= 1 && win.score >= this.target - 2) { this.court.cheer = 1; G.AudioManager.play('cheer', 1); }
       if (win !== this.serving) { win.serverIdx++; this.serving = win; }
       this.teams.forEach(t => { t.attackPlan = null; });
       this.pl = null; this.attack = null;
@@ -690,7 +694,7 @@
 
     /* ---------------- Cầu thủ: di chuyển, nhảy, hoạt ảnh ---------------- */
     humanMove(p) {
-      const ax = this.app.input.axis(), H = p.team, moving = Math.abs(ax.x) + Math.abs(ax.z) > 0.1;
+      const ax = this.app.input.worldAxis(), H = p.team, moving = Math.abs(ax.x) + Math.abs(ax.z) > 0.1;
       if (this.phase === 'serve' && this.server === p) return this.sv.tossed && this.sv.kind === 'jump' ? null : { x: 0, z: 0 };
       if (this.aiming) return null;
       if (this.pl && this.pl.team === H && this.pl.assigned === p && this.pl.n === 1) return null; // chuyền: tự vào vị trí, phím ↑↓ chọn kiểu chuyền
