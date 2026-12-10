@@ -1,7 +1,7 @@
 /* main — khởi tạo WebGL, vòng lặp 60 FPS, camera (Top-Down / sảnh / đội hình / điện ảnh), đầu vào, sân khấu Gacha 3D. */
 G.Input = {
   down: new Set(), pr: new Set(), virt: { x: 0, z: 0 },
-  MAP: { KeyJ: 'pass', KeyZ: 'pass', Space: 'jump', ShiftLeft: 'dive', ShiftRight: 'dive', KeyK: 'skill', KeyX: 'skill', Tab: 'tab', KeyP: 'pause', Escape: 'pause',
+  MAP: { KeyJ: 'pass', KeyZ: 'pass', Space: 'jump', ShiftLeft: 'dive', ShiftRight: 'dive', KeyK: 'skill', KeyX: 'skill', KeyP: 'pause', Escape: 'pause',
     KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' },
   init() {
     addEventListener('keydown', e => {

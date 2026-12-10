@@ -24,7 +24,6 @@ Thêm `?fast` vào URL để chơi trận ngắn 3 điểm.
 | Space | Nhảy đập, nhảy chắn, giao bóng |
 | Shift | Lăn cứu bóng |
 | K / X | Tuyệt kỹ (khi đầy Khí Thế) |
-| Tab | Đổi người |
 | P / Esc | Tạm dừng |
 
 Trên điện thoại có cần điều khiển ảo và nút cảm ứng.

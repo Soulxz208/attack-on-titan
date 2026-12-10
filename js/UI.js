@@ -73,7 +73,7 @@ G.UI = {
     this.$('capt').innerHTML = `<div>${this.rarity(c.rarity)} <small style="color:var(--mute)">Đội trưởng • kéo để xoay</small>
       <h3 style="font-size:24px">${G.esc(c.name)}</h3><small class="stars">${this.stars(own.star)}</small> <small>Lv ${own.lv} • Lực chiến ${G.SkillSystem.rating(cid, own.lv, own.star)}</small></div>`;
     this.$('lobbykeys').innerHTML = `<span><kbd>WASD</kbd> Di chuyển</span><span><kbd>J</kbd> Đỡ/Chuyền</span><span><kbd>Space</kbd> Đập/Chắn</span>
-      <span><kbd>Shift</kbd> Lăn cứu</span><span><kbd>K</kbd> Tuyệt kỹ</span><span><kbd>Tab</kbd> Đổi người</span>`;
+      <span><kbd>Shift</kbd> Lăn cứu</span><span><kbd>K</kbd> Tuyệt kỹ</span>`;
     if (!S.seenHelp) { S.seenHelp = true; G.SaveManager.save(); setTimeout(() => this.help(), 600); }
   },
 
@@ -219,21 +219,20 @@ G.UI = {
   hint(m) {
     const h = this.hint0(m);
     if (!this.touchUI) return h;
-    const map = { Space: 'NHẢY', J: 'ĐỠ', Shift: 'LĂN', K: 'TUYỆT KỸ', Tab: 'ĐỔI', WASD: 'cần điều khiển' };
+    const map = { Space: 'NHẢY', J: 'ĐỠ', Shift: 'LĂN', K: 'TUYỆT KỸ', WASD: 'cần điều khiển' };
     return h.replace(/<kbd>([^<]+)<\/kbd>/g, (a, k) => `<kbd>${map[k] || k}</kbd>`).replace('SPACE/J', 'NHẢY/ĐỠ').replace('giữ ↑ công nhanh / ↓ biên cao', 'đẩy cần lên: công nhanh / xuống: biên cao');
   },
   hint0(m) {
     const p = m.control, pl = m.pl; if (!p) return '';
-    if (m.phase === 'serve' && m.server === p) return m.sv.tossed ? 'Bấm lại SPACE/J đúng lúc bóng rơi tới tay!' : '<kbd>Space</kbd> Nhảy giao bóng • <kbd>J</kbd> Giao bóng bay • <kbd>WASD</kbd> Ngắm tâm đỏ';
+    if (m.phase === 'serve' && m.server === p) return 'AI giao bóng thay bạn — chuẩn bị phòng thủ!';
     if (m.phase === 'serve') return 'Đối thủ chuẩn bị giao bóng — đứng vào vị trí đỡ!';
     if (m.phase !== 'rally') return 'Chuẩn bị…';
     if (pl && pl.team === p.team && pl.assigned === p) {
-      if (pl.n === 0) return 'Chạy vào vòng sáng • bấm <kbd>J</kbd> khi vòng trắng khép lại • <kbd>Shift</kbd> lăn cứu';
-      if (pl.n === 1) return '<kbd>J</kbd> Chuyền (giữ ↑ công nhanh / ↓ biên cao) • <kbd>Space</kbd> chuyền hai đánh lén';
+      if (pl.n < 2) return 'Bạn đang tự động chạm bóng — chuẩn bị lên đà đập!';
       if (pl.n === 2) return '<kbd>Space</kbd> Nhảy khi vòng trắng khép • <kbd>WASD</kbd> ngắm hướng đập';
     }
     if (pl && pl.team !== p.team) return 'Bám theo chủ công đối thủ • <kbd>Space</kbd> Nhảy chắn đúng lúc họ đập';
-    return '<kbd>Tab</kbd> Đổi người • <kbd>K</kbd> Tuyệt kỹ khi đầy Khí Thế';
+    return 'Đồng đội đang xử lý bóng — chờ chuyền để lên đà đập • <kbd>K</kbd> Tuyệt kỹ khi đầy Khí Thế';
   },
   pop(text, pos, cls) {
     const v = pos.clone().project(this.app.camera); if (v.z > 1) return;
@@ -279,14 +278,13 @@ G.UI = {
     this.$('helpbox').innerHTML = `<h2>Cách chơi</h2>
       <p>Trận 4 đấu 4: <b>Chuyền hai (S) • Phụ công (MB) • Chủ công/Đối chuyền (WS/OP) • Libero (Li)</b>. Đội đầu tiên chạm ${this.app.debug && this.app.debug.fast ? 3 : 11} điểm (cách 2) thắng.</p>
       <div class="keys" style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px;color:var(--ink)">
-      <kbd>WASD / ←↑↓→</kbd><span>Di chuyển cầu thủ có vòng xanh dưới chân. Khi đập/giao: di chuyển tâm ngắm đỏ.</span>
-      <kbd>J / Z</kbd><span>Đỡ bóng & Chuyền bóng. Bấm khi <b>vòng trắng khép lại</b> vào vòng điểm rơi = PERFECT.</span>
-      <kbd>Space</kbd><span>Nhảy đập (đúng lúc vòng trắng khép) • Nhảy chắn khi đối thủ đập • Giao bóng (bấm 2 lần: tung → đập).</span>
+      <kbd>WASD / ←↑↓→</kbd><span>Bạn chỉ điều khiển <b>Chủ công</b> (vòng sáng dưới chân); giao bóng, đỡ bước 1 và chuyền hai do đồng đội AI lo. Di chuyển chủ công. Khi đập/giao: di chuyển tâm ngắm đỏ.</span>
+      <kbd>J / Z</kbd><span>Đỡ bóng chạm thứ 3 khi không đập được. Bấm khi <b>vòng trắng khép lại</b> = PERFECT.</span>
+      <kbd>Space</kbd><span>Nhảy đập (đúng lúc vòng trắng khép) • Nhảy chắn khi đối thủ đập.</span>
       <kbd>Shift</kbd><span>Lăn người cứu bóng xa.</span>
       <kbd>K / X</kbd><span>Kích hoạt Tuyệt kỹ của cầu thủ đang điều khiển khi thanh Khí Thế đầy.</span>
-      <kbd>Tab</kbd><span>Đổi người thủ công (mặc định tự chuyển sang người gần điểm rơi).</span>
       <kbd>P / Esc</kbd><span>Tạm dừng.</span></div>
-      <p>Khi chuyền: giữ <kbd>↑</kbd> để <b>công nhanh</b> cho Phụ công, <kbd>↓</kbd> để chuyền biên cao cho Chủ công. Xếp đúng cặp vào sân để kích hoạt <b>Duyên</b>.</p>
+      <p>Chuyền hai AI luôn chuyền cho bạn. Xếp đúng cặp vào sân để kích hoạt <b>Duyên</b>.</p>
       <p style="color:var(--mute);font-size:13px">Nhân vật, trường và câu thoại trong bản chơi thử này là sáng tác nguyên bản, được định nghĩa trong <code>js/CharacterData.js</code> để dễ thay đổi.</p>
       <div class="acts"><button class="btn or" data-close="1">Đã hiểu!</button></div>`;
     this.$('m-help').classList.add('on');

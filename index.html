@@ -189,7 +189,7 @@ kbd{font:800 11px "Be Vietnam Pro";background:#2a2a3a;border:1px solid #444;bord
 @media (pointer:coarse){.touch{display:block}.legend{display:none}}
 .joy{position:absolute;left:18px;bottom:110px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);pointer-events:auto;touch-action:none}
 .joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(255,255,255,.35)}
-.tbtns{position:absolute;right:14px;bottom:100px;display:grid;grid-template-columns:repeat(3,64px);gap:8px;pointer-events:auto}
+.tbtns{position:absolute;right:14px;bottom:100px;display:grid;grid-template-columns:repeat(2,64px);gap:8px;pointer-events:auto}
 .tbtns button{height:64px;border-radius:50%;background:rgba(255,122,26,.75);font:800 12px "Be Vietnam Pro";color:#160800;touch-action:none}
 @media (max-width:760px){
  #scr-lobby .side{left:12px;right:12px;width:auto;top:auto;bottom:12px}
@@ -214,7 +214,7 @@ kbd{font:800 11px "Be Vietnam Pro";background:#2a2a3a;border:1px solid #444;bord
  #h-pause{top:max(6px,env(safe-area-inset-top))!important;right:calc(8px + env(safe-area-inset-right))!important;width:34px;height:34px}
  .joy{left:calc(14px + env(safe-area-inset-left));bottom:14px;width:112px;height:112px;background:rgba(255,255,255,.06)}
  .joy i{width:44px;height:44px;margin:-22px}
- .tbtns{right:calc(10px + env(safe-area-inset-right));bottom:10px;grid-template-columns:repeat(3,52px);gap:6px}
+ .tbtns{right:calc(10px + env(safe-area-inset-right));bottom:10px;grid-template-columns:repeat(2,52px);gap:6px}
  .tbtns button{height:52px;font-size:9.5px;background:rgba(255,122,26,.5)}
  .tbtns button[data-a=jump],.tbtns button[data-a=pass]{height:60px;font-size:11px;background:rgba(255,122,26,.7)}
  #bigbanner b{font-size:30px}#cutin b{font-size:34px}
@@ -265,8 +265,8 @@ kbd{font:800 11px "Be Vietnam Pro";background:#2a2a3a;border:1px solid #444;bord
     <button class="iconbtn" style="position:absolute;right:max(2vw,12px);top:62px" id="h-pause" aria-label="Tạm dừng">II</button>
     <div class="touch" id="touch">
       <div class="joy" id="joy"><i></i></div>
-      <div class="tbtns"><button data-a="skill">TUYỆT KỸ</button><button data-a="tab">ĐỔI</button><button data-a="dive">LĂN</button>
-        <button data-a="pass" style="grid-column:2">ĐỠ/J</button><button data-a="jump">NHẢY</button></div>
+      <div class="tbtns"><button data-a="skill">TUYỆT KỸ</button><button data-a="dive">LĂN</button>
+        <button data-a="pass">ĐỠ/J</button><button data-a="jump">NHẢY</button></div>
     </div>
   </section>
 

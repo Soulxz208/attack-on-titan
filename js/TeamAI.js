@@ -24,6 +24,9 @@
       this.players = this.teams[0].players.concat(this.teams[1].players);
       this.control = null; this.aim = V(6, 0, 0); this.pl = null; this.attack = null;
       this.lastTouchTeam = null; this.lastToucher = null; this.jBuf = -9; this.jBufErr = 1;
+      const HP = this.teams[0].players;
+      this.hero = HP.find(p => p.slot === 'WS') || HP.find(p => p.slot !== 'S' && p.slot !== 'Li') || HP[0];
+      this.control = this.hero;
       this.serving = this.teams[0]; this.ending = false; this.rallies = 0;
       this.teams.forEach(t => t.players.forEach(p => { const s = this.spot(t, p.slot, 'base'); p.pos.copy(s); p.target = s.clone(); }));
       this.court.scoreboard.setTeams([this.teams[0].short, this.teams[1].short], [this.teams[0].color, this.teams[1].color], [this.teams[0].fg, this.teams[1].fg]);
@@ -59,7 +62,14 @@
     W(t, d, z, y) { return V(t.side * d, y || 0, z); }
     spot(t, slot, mode) { const f = FORM[mode][slot] || FORM.base.WS; return this.W(t, f[0], f[1]); }
     tApex(p) { return Math.sqrt(2 * p.jumpH / GP); }
-    isHuman(p) { return !this.auto && p === this.control && p.team.human; }
+    // người chơi chỉ điều khiển chủ công: giao bóng, đỡ bước 1 và chuyền hai do AI làm
+    isHuman(p) {
+      if (this.auto || p !== this.control || !p.team.human) return false;
+      if (this.phase === 'serve' && this.server === p) return false;
+      const pl = this.pl;
+      if (this.phase === 'rally' && pl && pl.team === p.team && pl.assigned === p && pl.n < 2) return false;
+      return true;
+    }
     humanTeam() { return this.teams[0]; }
 
     /* ---------------- Vòng lặp ---------------- */
@@ -86,14 +96,8 @@
     input(dtReal) {
       const I = this.app.input; if (this.auto) return;
       const H = this.humanTeam();
-      if (I.pressed('tab') && this.phase !== 'end') {
-        const list = H.players, i = list.indexOf(this.control);
-        if (this.control) this.control.jumpAt = null;
-        this.control = list[(i + 1) % list.length]; this.control.jumpAt = null;
-        this.scheduleAI(); G.AudioManager.play('click');
-      }
       if (I.pressed('skill')) this.activateSkill(H);
-      const p = this.control; if (!p) return;
+      const p = this.control; if (!p || !this.isHuman(p)) return;
       const ax = I.axis();
       // ngắm khi giao bóng / đập bóng
       const aiming = (this.phase === 'serve' && this.server === p && !this.sv.hit) || (this.pl && this.pl.n === 2 && H.attackPlan && H.attackPlan.a === p);
@@ -176,7 +180,7 @@
       this.sv = { tossed: false, hit: false, kind: null, hitH: 0, auto: rand(1.2, 2.0) };
       this.ball.held = srv; this.ball.live = false; this.ball.v.set(0, 0, 0); this.ball.spin = 0; this.ball.float = 0;
       const H = this.humanTeam();
-      this.control = T === H ? srv : H.players.find(p => p.slot === 'Li') || H.players[0];
+      this.control = this.hero;
       this.aim.copy(this.W(this.other(H), 6.5, rand(-2, 2)));
       this.court.trail.clear(); G.AudioManager.play('whistle');
     }
@@ -276,7 +280,7 @@
       const H = this.humanTeam();
       // đội không giữ bóng: chắn hoặc về vị trí phòng thủ
       O.players.forEach(p => { p.target = this.spot(O, p.slot, 'base'); p.jumpAt = null; });
-      if (n >= 3 || !b.live) { this.control = this.control || H.players[0]; return; }
+      if (n >= 3 || !b.live) return;
       let a = null, P = null, tC = null;
       const elig = Tm.players.filter(p => !(n > 0 && p === this.lastToucher && this.lastTouchTeam === Tm));
       if (n === 2 && Tm.attackPlan && elig.includes(Tm.attackPlan.a)) {
@@ -292,15 +296,13 @@
           if (n === 1 && p.slot === 'S') sc += 0.9;
           if (n === 0 && p.slot === 'S') sc -= 0.25;
           if (n === 2 && p.slot !== 'Li') sc += 0.2;
+          if (Tm.human && !this.auto && p === this.hero) sc += n === 2 ? 0.6 : -0.45;
           if (sc > best) { best = sc; a = p; }
         });
         if (n === 1 && a) { const hc = a.c.h * 1.12 + 0.18; const pr2 = b.predict(hc); P = pr2.pos.clone(); tC = this.time + pr2.t; }
       }
       if (!a) return;
       a.assigned = true; this.pl.assigned = a; this.pl.P = P; this.pl.tC = tC;
-      // điều khiển: auto-switch
-      if (Tm === H) this.control = a;
-      else this.control = H.players.find(p => p.slot === 'MB') || H.players[0];
       // mục tiêu di chuyển
       Tm.players.forEach(p => {
         if (p === a) { p.target = n === 2 ? this.approachPoint(p, P) : V(P.x, 0, P.z); p.waitT = Tm.human ? 0.08 : this.diff.react; return; }
@@ -355,7 +357,7 @@
       const pl = this.pl; if (!pl || !pl.team || !this.ball.live) return;
       const Tm = pl.team; if (Tm.touches >= 3) return;
       const cands = [pl.assigned];
-      if (this.control && this.control.team === Tm && this.control !== pl.assigned && Tm.human && !this.auto) cands.push(this.control);
+      if (pl.n === 2 && this.control && this.control.team === Tm && this.control !== pl.assigned && Tm.human && !this.auto) cands.push(this.control);
       for (const p of cands) {
         if (!p) continue;
         if (Tm.touches > 0 && p === this.lastToucher && this.lastTouchTeam === Tm) continue;
@@ -477,6 +479,7 @@
       const atk = Tm.players.filter(x => x !== setter && x.slot !== 'Li' && !(x === this.lastToucher && false));
       const armed = Tm.armed && atk.includes(Tm.armed.p) && Tm.armed.skill.trig.includes('spike') ? Tm.armed.p : null;
       const mb = atk.find(x => x.slot === 'MB'), ws = atk.find(x => x.slot === 'WS') || atk[0];
+      if (Tm.human && !this.auto && atk.includes(this.hero)) return { a: this.hero, kind: this.hero.slot === 'MB' || this.hero.skill.id === 'lightning_quick' ? 'quick' : 'high' };
       if (armed) return { a: armed, kind: armed.skill.id === 'lightning_quick' || armed.slot === 'MB' ? 'quick' : 'high' };
       if (!atk.length) return null;
       if (choice === 'quick' && mb) return { a: mb, kind: 'quick' };
@@ -769,7 +772,7 @@
         mk.land.position.x = this.landPt.x; mk.land.position.z = this.landPt.z;
         const mine = this.pl.team === H;
         mk.landRing.material.color.set(mine ? '#ffcf5a' : '#5eead4');
-        const showT = mine && this.pl.assigned && this.pl.tC && !this.auto && this.pl.assigned === this.control;
+        const showT = mine && this.pl.assigned && this.pl.tC && this.pl.assigned === this.control && this.isHuman(this.control);
         mk.timing.visible = !!showT;
         if (showT) {
           let tt = this.pl.tC - this.time;
